@@ -1,13 +1,25 @@
 from TGScheduler import scheduler
 import atexit
 import logging
+import os
+import sys
 log = logging.getLogger(__name__)
 
+TGSHELL_MESSAGE = (
+    "TGScheduler was not started because the code is running inside a "
+    "tgshell session (TG_TGSHELL is set). If you need the scheduler here, "
+    "start it manually by calling TGScheduler.scheduler._start_scheduler()."
+)
+
 def start_scheduler():
+    if os.environ.get("TG_TGSHELL"):
+        log.warning(TGSHELL_MESSAGE)
+        print(TGSHELL_MESSAGE, file=sys.stderr)
+        return
     log.debug("Starting Scheduler")
     scheduler._start_scheduler()
     atexit.register(stop_scheduler)
-    
+
 def stop_scheduler():
     log.debug("Shutting down scheduler")
     scheduler._stop_scheduler()
