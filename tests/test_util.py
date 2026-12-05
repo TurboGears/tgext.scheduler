@@ -1,56 +1,43 @@
-"""Tests for TGScheduler.util.Enum."""
+"""Tests for TGScheduler.util.Method, the stdlib enum backing
+TGScheduler.scheduler.method."""
 
-from TGScheduler.util import Enum
-
-
-def test_enum_values():
-    colors = Enum("red", "green", "blue")
-    assert colors.red.Value == 0
-    assert colors.green.Value == 1
-    assert colors.blue.Value == 2
+from TGScheduler.util import Method
 
 
-def test_enum_value_enumtype_backref():
-    colors = Enum("red", "green", "blue")
-    assert colors.red.EnumType is colors
-    assert colors.blue.EnumType is colors
+def test_method_values():
+    assert Method.sequential.value == 0
+    assert Method.forked.value == 1
+    assert Method.threaded.value == 2
 
 
-def test_enum_iteration():
-    colors = Enum("red", "green", "blue")
-    values = list(colors)
-    assert values == [colors.red, colors.green, colors.blue]
-    assert [v.Value for v in colors] == [0, 1, 2]
+def test_method_members_accessible_as_attributes():
+    assert Method.sequential is Method["sequential"]
+    assert Method.forked is Method["forked"]
+    assert Method.threaded is Method["threaded"]
 
 
-def test_enum_len():
-    assert len(Enum("a")) == 1
-    assert len(Enum("a", "b", "c", "d")) == 4
+def test_method_iteration_and_len():
+    values = list(Method)
+    assert values == [Method.sequential, Method.forked, Method.threaded]
+    assert len(Method) == 3
 
 
-def test_enum_indexing():
-    colors = Enum("red", "green", "blue")
-    assert colors[0] is colors.red
-    assert colors[1] is colors.green
-    assert colors[2] is colors.blue
+def test_method_name_lookup():
+    assert Method["sequential"] is Method.sequential
+    assert Method["threaded"] is Method.threaded
 
 
-def test_enum_repr():
-    colors = Enum("red", "green", "blue")
-    assert repr(colors) == "Enum('red', 'green', 'blue')"
-    assert repr(colors.red) == "red"
-    assert repr(colors.blue) == "blue"
-    assert str(colors) == "enum (red, green, blue)"
+def test_method_equality_and_hash():
+    assert Method.sequential == Method.sequential
+    assert Method.sequential != Method.forked
+    assert Method.threaded != Method.forked
+    assert hash(Method.sequential) == hash(Method.sequential)
+    # members are usable as dict keys / in sets
+    assert len({Method.sequential, Method.sequential, Method.forked}) == 2
+    mapping = {Method.sequential: "s"}
+    assert mapping[Method.sequential] == "s"
 
 
-def test_enum_value_hash_and_eq_same_enum():
-    colors = Enum("red", "green", "blue")
-    assert colors.red == colors.red
-    assert colors.red != colors.green
-    assert not (colors.red == colors.blue)
-    assert hash(colors.red) == hash(0)
-    assert hash(colors.green) == hash(colors.green)
-    # values from the same enum are usable as dict keys / in sets
-    assert len({colors.red, colors.red, colors.green}) == 2
-    mapping = {colors.red: "r"}
-    assert mapping[colors.red] == "r"
+def test_method_repr():
+    assert repr(Method.sequential) == "<Method.sequential: 0>"
+    assert repr(Method.threaded) == "<Method.threaded: 2>"
