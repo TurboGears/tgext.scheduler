@@ -1,8 +1,10 @@
-from TGScheduler import scheduler
 import atexit
 import logging
 import os
 import sys
+
+from TGScheduler import scheduler
+
 log = logging.getLogger(__name__)
 
 TGSHELL_MESSAGE = (
@@ -10,6 +12,7 @@ TGSHELL_MESSAGE = (
     "tgshell session (TG_TGSHELL is set). If you need the scheduler here, "
     "start it manually by calling TGScheduler.scheduler._start_scheduler()."
 )
+
 
 def start_scheduler():
     if os.environ.get("TG_TGSHELL"):
@@ -19,6 +22,7 @@ def start_scheduler():
     log.debug("Starting Scheduler")
     scheduler._start_scheduler()
     atexit.register(stop_scheduler)
+
 
 def stop_scheduler():
     log.debug("Shutting down scheduler")

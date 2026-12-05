@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "TGScheduler"
+version = "1.1"
+description = "Turbogears Scheduler"
+readme = { text = "This scheduler is based on TG1's scheduler which was based on Kronos by Irmen de Jong. This scheduler makes it easy to have one time or recurring tasks run as needed", content-type = "text/plain" }
+license = { text = "MIT" }
+authors = [{ name = "Vince Spicer", email = "vinces1979@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["TurboGears2"]
+keywords = ["turbogears.widgets", "tg2"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Framework :: TurboGears",
+    "Framework :: TurboGears :: Widgets",
+]
+
+[project.urls]
+Homepage = "https://github.com/TurboGears/tgscheduler"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/TGScheduler"]
+
+[tool.ruff]
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["TGScheduler"]

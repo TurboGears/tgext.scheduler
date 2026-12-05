@@ -25,13 +25,9 @@ def test_start_scheduler_skipped_inside_tgshell(monkeypatch, capsys):
     monkeypatch.setenv("TG_TGSHELL", "1")
 
     started = []
-    monkeypatch.setattr(
-        scheduler, "_start_scheduler", lambda: started.append(True)
-    )
+    monkeypatch.setattr(scheduler, "_start_scheduler", lambda: started.append(True))
     registered = []
-    monkeypatch.setattr(
-        atexit, "register", lambda *a, **kw: registered.append((a, kw))
-    )
+    monkeypatch.setattr(atexit, "register", lambda *a, **kw: registered.append((a, kw)))
     warnings = []
     monkeypatch.setattr(
         TGScheduler.log, "warning", lambda msg, *a, **kw: warnings.append(msg)
@@ -54,13 +50,9 @@ def test_start_scheduler_starts_normally_without_tgshell(monkeypatch, capsys):
     monkeypatch.delenv("TG_TGSHELL", raising=False)
 
     started = []
-    monkeypatch.setattr(
-        scheduler, "_start_scheduler", lambda: started.append(True)
-    )
+    monkeypatch.setattr(scheduler, "_start_scheduler", lambda: started.append(True))
     registered = []
-    monkeypatch.setattr(
-        atexit, "register", lambda *a, **kw: registered.append((a, kw))
-    )
+    monkeypatch.setattr(atexit, "register", lambda *a, **kw: registered.append((a, kw)))
 
     TGScheduler.start_scheduler()
 

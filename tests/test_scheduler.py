@@ -31,13 +31,15 @@ def _forked(cls_name):
 
 
 def test_method_enum():
-    assert method.sequential.Value == 0
-    assert method.forked.Value == 1
-    assert method.threaded.Value == 2
+    assert method.sequential.value == 0
+    assert method.forked.value == 1
+    assert method.threaded.value == 2
     assert len(method) == 3
     assert list(method) == [method.sequential, method.forked, method.threaded]
-    assert method[0] is method.sequential
-    assert method[2] is method.threaded
+    assert method["sequential"] is method.sequential
+    assert method["threaded"] is method.threaded
+    assert method.threaded == method.threaded
+    assert method.threaded != method.sequential
 
 
 @pytest.fixture
@@ -49,114 +51,209 @@ class TestSchedulerValidation:
     def test_add_interval_task_negative_initialdelay(self, sched):
         with pytest.raises(ValueError):
             sched.add_interval_task(
-                action=lambda: None, taskname="t", initialdelay=-1, interval=10,
-                processmethod=method.sequential, args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                initialdelay=-1,
+                interval=10,
+                processmethod=method.sequential,
+                args=None,
+                kw=None,
+            )
 
     def test_add_interval_task_interval_below_one(self, sched):
         with pytest.raises(ValueError):
             sched.add_interval_task(
-                action=lambda: None, taskname="t", initialdelay=0, interval=0,
-                processmethod=method.sequential, args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                initialdelay=0,
+                interval=0,
+                processmethod=method.sequential,
+                args=None,
+                kw=None,
+            )
 
     def test_add_single_task_negative_initialdelay(self, sched):
         with pytest.raises(ValueError):
             sched.add_single_task(
-                action=lambda: None, taskname="t", initialdelay=-5,
-                processmethod=method.sequential, args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                initialdelay=-5,
+                processmethod=method.sequential,
+                args=None,
+                kw=None,
+            )
 
     def test_add_daytime_task_weekdays_and_monthdays(self, sched):
         with pytest.raises(ValueError):
             sched.add_daytime_task(
-                action=lambda: None, taskname="t", weekdays=[1], monthdays=[1],
-                timeonday=(10, 0), processmethod=method.sequential,
-                args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                weekdays=[1],
+                monthdays=[1],
+                timeonday=(10, 0),
+                processmethod=method.sequential,
+                args=None,
+                kw=None,
+            )
 
     def test_add_interval_task_invalid_processmethod(self, sched):
         with pytest.raises(ValueError):
             sched.add_interval_task(
-                action=lambda: None, taskname="t", initialdelay=0, interval=5,
-                processmethod="bogus", args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                initialdelay=0,
+                interval=5,
+                processmethod="bogus",
+                args=None,
+                kw=None,
+            )
 
     def test_add_single_task_invalid_processmethod(self, sched):
         with pytest.raises(ValueError):
             sched.add_single_task(
-                action=lambda: None, taskname="t", initialdelay=0,
-                processmethod="bogus", args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                initialdelay=0,
+                processmethod="bogus",
+                args=None,
+                kw=None,
+            )
 
     def test_add_weekday_task_invalid_processmethod(self, sched):
         with pytest.raises(ValueError):
             sched.add_daytime_task(
-                action=lambda: None, taskname="t", weekdays=[1], monthdays=None,
-                timeonday=(10, 0), processmethod="bogus", args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                weekdays=[1],
+                monthdays=None,
+                timeonday=(10, 0),
+                processmethod="bogus",
+                args=None,
+                kw=None,
+            )
 
     def test_add_monthday_task_invalid_processmethod(self, sched):
         with pytest.raises(ValueError):
             sched.add_daytime_task(
-                action=lambda: None, taskname="t", weekdays=None, monthdays=[1],
-                timeonday=(10, 0), processmethod="bogus", args=None, kw=None)
+                action=lambda: None,
+                taskname="t",
+                weekdays=None,
+                monthdays=[1],
+                timeonday=(10, 0),
+                processmethod="bogus",
+                args=None,
+                kw=None,
+            )
 
 
 class TestAddTasks:
-    @pytest.mark.parametrize("pm,cls", [
-        (method.sequential, IntervalTask),
-        (method.threaded, scheduler.ThreadedIntervalTask),
-        _forked("ForkedIntervalTask"),
-    ])
+    @pytest.mark.parametrize(
+        "pm,cls",
+        [
+            (method.sequential, IntervalTask),
+            (method.threaded, scheduler.ThreadedIntervalTask),
+            _forked("ForkedIntervalTask"),
+        ],
+    )
     def test_add_interval_task_returns_task_class(self, sched, pm, cls):
         task = sched.add_interval_task(
-            action=lambda: None, taskname="t", initialdelay=0, interval=5,
-            processmethod=pm, args=None, kw=None)
+            action=lambda: None,
+            taskname="t",
+            initialdelay=0,
+            interval=5,
+            processmethod=pm,
+            args=None,
+            kw=None,
+        )
         assert type(task) is cls
         assert task.interval == 5
         assert task.name == "t"
 
-    @pytest.mark.parametrize("pm,cls", [
-        (method.sequential, SingleTask),
-        (method.threaded, scheduler.ThreadedSingleTask),
-        _forked("ForkedSingleTask"),
-    ])
+    @pytest.mark.parametrize(
+        "pm,cls",
+        [
+            (method.sequential, SingleTask),
+            (method.threaded, scheduler.ThreadedSingleTask),
+            _forked("ForkedSingleTask"),
+        ],
+    )
     def test_add_single_task_returns_task_class(self, sched, pm, cls):
         task = sched.add_single_task(
-            action=lambda: None, taskname="t", initialdelay=0,
-            processmethod=pm, args=None, kw=None)
+            action=lambda: None,
+            taskname="t",
+            initialdelay=0,
+            processmethod=pm,
+            args=None,
+            kw=None,
+        )
         assert type(task) is cls
 
-    @pytest.mark.parametrize("pm,cls", [
-        (method.sequential, WeekdayTask),
-        (method.threaded, scheduler.ThreadedWeekdayTask),
-        _forked("ForkedWeekdayTask"),
-    ])
+    @pytest.mark.parametrize(
+        "pm,cls",
+        [
+            (method.sequential, WeekdayTask),
+            (method.threaded, scheduler.ThreadedWeekdayTask),
+            _forked("ForkedWeekdayTask"),
+        ],
+    )
     def test_add_weekday_task_returns_task_class(self, sched, pm, cls):
         task = sched.add_daytime_task(
-            action=lambda: None, taskname="t", weekdays=[1, 3], monthdays=None,
-            timeonday=(10, 0), processmethod=pm, args=None, kw=None)
+            action=lambda: None,
+            taskname="t",
+            weekdays=[1, 3],
+            monthdays=None,
+            timeonday=(10, 0),
+            processmethod=pm,
+            args=None,
+            kw=None,
+        )
         assert type(task) is cls
         assert task.days == [1, 3]
 
-    @pytest.mark.parametrize("pm,cls", [
-        (method.sequential, MonthdayTask),
-        (method.threaded, scheduler.ThreadedMonthdayTask),
-        _forked("ForkedMonthdayTask"),
-    ])
+    @pytest.mark.parametrize(
+        "pm,cls",
+        [
+            (method.sequential, MonthdayTask),
+            (method.threaded, scheduler.ThreadedMonthdayTask),
+            _forked("ForkedMonthdayTask"),
+        ],
+    )
     def test_add_monthday_task_returns_task_class(self, sched, pm, cls):
         task = sched.add_daytime_task(
-            action=lambda: None, taskname="t", weekdays=None, monthdays=[15],
-            timeonday=(10, 0), processmethod=pm, args=None, kw=None)
+            action=lambda: None,
+            taskname="t",
+            weekdays=None,
+            monthdays=[15],
+            timeonday=(10, 0),
+            processmethod=pm,
+            args=None,
+            kw=None,
+        )
         assert type(task) is cls
         assert task.days == [15]
 
     def test_args_kw_default_to_empty(self, sched):
         task = sched.add_single_task(
-            action=lambda: None, taskname="t", initialdelay=0,
-            processmethod=method.sequential, args=None, kw=None)
+            action=lambda: None,
+            taskname="t",
+            initialdelay=0,
+            processmethod=method.sequential,
+            args=None,
+            kw=None,
+        )
         assert task.args == []
         assert task.kw == {}
 
     def test_args_kw_passed_through(self, sched):
         task = sched.add_interval_task(
-            action=lambda *a, **k: None, taskname="t", initialdelay=0,
-            interval=5, processmethod=method.sequential, args=[1, 2],
-            kw={"x": 3})
+            action=lambda *a, **k: None,
+            taskname="t",
+            initialdelay=0,
+            interval=5,
+            processmethod=method.sequential,
+            args=[1, 2],
+            kw={"x": 3},
+        )
         assert task.args == [1, 2]
         assert task.kw == {"x": 3}
 
@@ -164,15 +261,13 @@ class TestAddTasks:
 class TestTaskExecution:
     def test_execute_calls_action_with_args_and_kw(self):
         calls = []
-        task = SingleTask("t", lambda *a, **k: calls.append((a, k)),
-                          [1, 2], {"x": 3})
+        task = SingleTask("t", lambda *a, **k: calls.append((a, k)), [1, 2], {"x": 3})
         task.execute()
         assert calls == [((1, 2), {"x": 3})]
 
     def test_call_routes_exception_to_handle_exception(self):
         handled = []
-        task = SingleTask("t", mock.Mock(side_effect=RuntimeError("boom")),
-                          [], {})
+        task = SingleTask("t", mock.Mock(side_effect=RuntimeError("boom")), [], {})
         task.handle_exception = handled.append
         sched = mock.Mock()
         task(lambda: sched)  # must not propagate the exception
@@ -194,6 +289,7 @@ class TestTaskExecution:
 
     def test_base_task_reschedule_not_implemented(self):
         from TGScheduler.scheduler import Task
+
         task = Task("t", lambda: None, [], {})
         with pytest.raises(NotImplementedError):
             task.reschedule(mock.Mock())
@@ -205,8 +301,8 @@ def _fixed_localtime(monkeypatch, year, month, day, hour, minute):
     probe = time.struct_time((year, month, day, hour, minute, 0, 0, 0, -1))
     real = time.localtime(time.mktime(probe))
     fixed = time.struct_time(
-        (year, month, day, hour, minute, 0,
-         real.tm_wday, real.tm_yday, -1))
+        (year, month, day, hour, minute, 0, real.tm_wday, real.tm_yday, -1)
+    )
     monkeypatch.setattr(time, "localtime", lambda *a: fixed)
     return fixed
 
@@ -255,9 +351,9 @@ class TestWeekdayTask:
         # 2024-01-15 is a Monday -> tm_wday 0 -> weekday 1
         _fixed_localtime(monkeypatch, 2024, 1, 15, 10, 0)
         calls = []
-        task = WeekdayTask("t", [1], (10, 0),
-                           lambda *a, **k: calls.append((a, k)),
-                           [7], {"k": 8})
+        task = WeekdayTask(
+            "t", [1], (10, 0), lambda *a, **k: calls.append((a, k)), [7], {"k": 8}
+        )
         task.execute()
         assert calls == [((7,), {"k": 8})]
 
@@ -265,8 +361,7 @@ class TestWeekdayTask:
         # 2024-01-17 is a Wednesday -> tm_wday 2 -> weekday 3
         _fixed_localtime(monkeypatch, 2024, 1, 17, 10, 0)
         calls = []
-        task = WeekdayTask("t", [1], (10, 0), lambda: calls.append("run"),
-                           [], {})
+        task = WeekdayTask("t", [1], (10, 0), lambda: calls.append("run"), [], {})
         task.execute()
         assert calls == []
 
@@ -284,16 +379,14 @@ class TestMonthdayTask:
         # 2024-01-15 -> tm_mday 15
         _fixed_localtime(monkeypatch, 2024, 1, 15, 10, 0)
         calls = []
-        task = MonthdayTask("t", [15], (10, 0), lambda: calls.append("run"),
-                            [], {})
+        task = MonthdayTask("t", [15], (10, 0), lambda: calls.append("run"), [], {})
         task.execute()
         assert calls == ["run"]
 
     def test_execute_skips_non_matching_monthday(self, monkeypatch):
         _fixed_localtime(monkeypatch, 2024, 1, 15, 10, 0)
         calls = []
-        task = MonthdayTask("t", [16], (10, 0), lambda: calls.append("run"),
-                            [], {})
+        task = MonthdayTask("t", [16], (10, 0), lambda: calls.append("run"), [], {})
         task.execute()
         assert calls == []
 
@@ -331,9 +424,16 @@ class TestScheduleAndCancel:
         with pytest.raises(ValueError):
             sched.cancel(task)
 
-    def test_stop_sets_running_false(self, sched):
+    def test_stop_sets_running_false_and_empties_queue(self, sched):
         task = SingleTask("t", lambda: None, [], {})
+        other = SingleTask("u", lambda: None, [], {})
         sched.schedule_task(task, 100)
+        sched.schedule_task(other, 200)
+        assert len(sched.sched.queue) == 2
         assert sched.running is True
         sched.stop()
         assert sched.running is False
+        # the pending events must actually be cancelled, on every
+        # supported Python version (3.12+ queue is a property returning
+        # a copy, so in-place mutation would be a no-op)
+        assert len(sched.sched.queue) == 0
