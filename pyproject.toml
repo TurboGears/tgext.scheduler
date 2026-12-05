@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "TGScheduler"
-version = "1.1"
+version = "2.0"
 description = "Turbogears Scheduler"
 readme = { text = "This scheduler is based on TG1's scheduler which was based on Kronos by Irmen de Jong. This scheduler makes it easy to have one time or recurring tasks run as needed", content-type = "text/plain" }
 license = { text = "MIT" }
