@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "tgext.scheduler"
 version = "2.0"
 description = "Background task scheduler for TurboGears2"
-readme = { text = "This scheduler is based on TG1's scheduler which was based on Kronos by Irmen de Jong. It makes it easy to have one time or recurring background tasks run as needed", content-type = "text/plain" }
+readme = { file = "README.md", content-type = "text/markdown" }
 license = { text = "MIT" }
 authors = [{ name = "TurboGears Team", email = "turbogears@groups.google.com" }]
 requires-python = ">=3.10"
