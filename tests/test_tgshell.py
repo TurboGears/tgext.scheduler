@@ -9,8 +9,8 @@ import atexit
 
 import pytest
 
-import TGScheduler
-from TGScheduler import scheduler
+import tgext.scheduler
+from tgext.scheduler import scheduler
 
 
 @pytest.fixture(autouse=True)
@@ -30,10 +30,10 @@ def test_start_scheduler_skipped_inside_tgshell(monkeypatch, capsys):
     monkeypatch.setattr(atexit, "register", lambda *a, **kw: registered.append((a, kw)))
     warnings = []
     monkeypatch.setattr(
-        TGScheduler.log, "warning", lambda msg, *a, **kw: warnings.append(msg)
+        tgext.scheduler.log, "warning", lambda msg, *a, **kw: warnings.append(msg)
     )
 
-    TGScheduler.start_scheduler()
+    tgext.scheduler.start_scheduler()
 
     assert started == [], "scheduler._start_scheduler must not be called"
     assert registered == [], "atexit.register must not be called"
@@ -42,7 +42,7 @@ def test_start_scheduler_skipped_inside_tgshell(monkeypatch, capsys):
 
     captured = capsys.readouterr()
     assert "tgshell" in captured.err.lower()
-    assert "TGScheduler.scheduler._start_scheduler()" in captured.err
+    assert "tgext.scheduler.scheduler._start_scheduler()" in captured.err
     assert captured.out == ""
 
 
@@ -54,11 +54,11 @@ def test_start_scheduler_starts_normally_without_tgshell(monkeypatch, capsys):
     registered = []
     monkeypatch.setattr(atexit, "register", lambda *a, **kw: registered.append((a, kw)))
 
-    TGScheduler.start_scheduler()
+    tgext.scheduler.start_scheduler()
 
     assert started == [True], "scheduler._start_scheduler must be called"
     assert len(registered) == 1, "atexit.register must be called once"
-    assert registered[0][0][0] == TGScheduler.stop_scheduler
+    assert registered[0][0][0] == tgext.scheduler.stop_scheduler
 
     captured = capsys.readouterr()
     assert captured.err == ""

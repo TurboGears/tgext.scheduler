@@ -1,4 +1,4 @@
-"""Utility types for TGScheduler."""
+"""Utility types for tgext.scheduler."""
 
 import enum
 

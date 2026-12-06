@@ -1,7 +1,7 @@
-"""Tests for TGScheduler.util.Method, the stdlib enum backing
-TGScheduler.scheduler.method."""
+"""Tests for tgext.scheduler.util.Method, the stdlib enum backing
+tgext.scheduler.scheduler.method."""
 
-from TGScheduler.util import Method
+from tgext.scheduler.util import Method
 
 
 def test_method_values():

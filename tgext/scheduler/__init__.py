@@ -3,14 +3,14 @@ import logging
 import os
 import sys
 
-from TGScheduler import scheduler
+from tgext.scheduler import scheduler
 
 log = logging.getLogger(__name__)
 
 TGSHELL_MESSAGE = (
-    "TGScheduler was not started because the code is running inside a "
+    "tgext.scheduler was not started because the code is running inside a "
     "tgshell session (TG_TGSHELL is set). If you need the scheduler here, "
-    "start it manually by calling TGScheduler.scheduler._start_scheduler()."
+    "start it manually by calling tgext.scheduler.scheduler._start_scheduler()."
 )
 
 

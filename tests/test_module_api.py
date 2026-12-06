@@ -1,6 +1,6 @@
-"""Tests for the module-level API of TGScheduler.scheduler (the _get_scheduler
+"""Tests for the module-level API of tgext.scheduler.scheduler (the _get_scheduler
 singleton, the add_*_task/cancel wrappers, _start/_stop_scheduler) and for
-TGScheduler/__init__.py's start_scheduler/stop_scheduler."""
+tgext.scheduler/__init__.py's start_scheduler/stop_scheduler."""
 
 import threading
 import time
@@ -8,9 +8,9 @@ from contextlib import suppress
 
 import pytest
 
-import TGScheduler
-from TGScheduler import scheduler
-from TGScheduler.scheduler import (
+import tgext.scheduler
+from tgext.scheduler import scheduler
+from tgext.scheduler.scheduler import (
     IntervalTask,
     MonthdayTask,
     SingleTask,
@@ -133,12 +133,12 @@ class TestPackageInit:
         monkeypatch.setattr(scheduler, "_stop_scheduler", lambda: calls.append("stop"))
         registered = []
         monkeypatch.setattr(
-            TGScheduler.atexit, "register", lambda fn: registered.append(fn)
+            tgext.scheduler.atexit, "register", lambda fn: registered.append(fn)
         )
 
-        TGScheduler.start_scheduler()
+        tgext.scheduler.start_scheduler()
         assert calls == ["start"]
-        assert registered == [TGScheduler.stop_scheduler]
+        assert registered == [tgext.scheduler.stop_scheduler]
 
-        TGScheduler.stop_scheduler()
+        tgext.scheduler.stop_scheduler()
         assert calls == ["start", "stop"]
