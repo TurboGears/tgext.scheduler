@@ -1,4 +1,4 @@
-"""Tests for TGScheduler.scheduler: the method enum, the Scheduler class,
+"""Tests for tgext.scheduler.scheduler: the method enum, the Scheduler class,
 the Task classes, and low-level schedule/cancel behavior."""
 
 import os
@@ -7,8 +7,8 @@ from unittest import mock
 
 import pytest
 
-from TGScheduler import scheduler
-from TGScheduler.scheduler import (
+from tgext.scheduler import scheduler
+from tgext.scheduler.scheduler import (
     DayTaskRescheduler,
     IntervalTask,
     MonthdayTask,
@@ -288,7 +288,7 @@ class TestTaskExecution:
         sched.schedule_task.assert_called_once_with(task, 42)
 
     def test_base_task_reschedule_not_implemented(self):
-        from TGScheduler.scheduler import Task
+        from tgext.scheduler.scheduler import Task
 
         task = Task("t", lambda: None, [], {})
         with pytest.raises(NotImplementedError):
