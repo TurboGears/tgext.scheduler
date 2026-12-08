@@ -25,13 +25,12 @@ from tgext import scheduler
 from tg.configuration import milestones
 
 
-def update_stocks():
-    ...  # your task
+def update_stocks(): ...  # your task
 
 
 def start_scheduler():
-    scheduler.start_scheduler()
     scheduler.add_interval_task(update_stocks, 60 * 15)  # every 15 minutes
+    scheduler.start_scheduler()
 
 
 milestones.config_ready.register(start_scheduler)
