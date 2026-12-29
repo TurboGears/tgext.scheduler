@@ -220,15 +220,14 @@ class Scheduler:
         Low-level method for internal use.
 
         """
-        if self.running:
-            # lock the sched queue, if needed
-            self._acquire_lock()
-            try:
+        # A newly constructed scheduler already accepts tasks. Once stopped,
+        # do not let an in-flight task repopulate the queue.
+        self._acquire_lock()
+        try:
+            if self.running:
                 task.event = self.sched.enter(delay, 0, task, (weakref.ref(self),))
-            finally:
-                self._release_lock()
-        else:
-            task.event = self.sched.enter(delay, 0, task, (weakref.ref(self),))
+        finally:
+            self._release_lock()
 
     def schedule_task_abs(self, task, abstime):
         """Add a new task to the scheduler for the given absolute time value.
@@ -236,15 +235,12 @@ class Scheduler:
         Low-level method for internal use.
 
         """
-        if self.running:
-            # lock the sched queue, if needed
-            self._acquire_lock()
-            try:
+        self._acquire_lock()
+        try:
+            if self.running:
                 task.event = self.sched.enterabs(abstime, 0, task, (weakref.ref(self),))
-            finally:
-                self._release_lock()
-        else:
-            task.event = self.sched.enterabs(abstime, 0, task, (weakref.ref(self),))
+        finally:
+            self._release_lock()
 
     def start(self):
         """Start the scheduler."""
@@ -252,13 +248,18 @@ class Scheduler:
 
     def stop(self):
         """Remove all pending tasks and stop the Scheduler."""
-        self.running = False
-        # On Python 3.12+ sched.scheduler.queue is a property returning a
-        # copy, so mutating it in place is a no-op. Cancel each pending
-        # event explicitly instead; ignore events that are already gone.
-        for event in list(self.sched.queue):
-            with suppress(ValueError):
-                self.sched.cancel(event)
+        # Serialize the state transition and queue cleanup with scheduling.
+        self._acquire_lock()
+        try:
+            self.running = False
+            # On Python 3.12+ sched.scheduler.queue is a property returning a
+            # copy, so mutating it in place is a no-op. Cancel each pending
+            # event explicitly instead; ignore events that are already gone.
+            for event in list(self.sched.queue):
+                with suppress(ValueError):
+                    self.sched.cancel(event)
+        finally:
+            self._release_lock()
 
     def cancel(self, task):
         """Cancel given scheduled task."""

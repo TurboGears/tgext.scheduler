@@ -123,6 +123,41 @@ class TestStartStopScheduler:
         instance.thread.join(timeout=5)
         assert not instance.thread.is_alive()
 
+    def test_stop_during_interval_task_reschedule(self, fresh_scheduler, monkeypatch):
+        fired = threading.Event()
+        rescheduling = threading.Event()
+        resume = threading.Event()
+        completed = threading.Event()
+        task = fresh_scheduler.add_interval_task(fired.set, interval=1)
+        instance = fresh_scheduler._scheduler_instance
+        original = task.reschedule
+
+        def pause_reschedule(sched):
+            rescheduling.set()
+            if resume.wait(timeout=10):
+                original(sched)
+                completed.set()
+
+        monkeypatch.setattr(task, "reschedule", pause_reschedule)
+        # Run one non-blocking scheduler tick. This allows stop() to return
+        # before the paused reschedule and cannot hang even on the old code.
+        runner = threading.Thread(
+            target=instance.sched.run, kwargs={"blocking": False}, daemon=True
+        )
+        runner.start()
+        try:
+            assert fired.wait(timeout=5)
+            assert rescheduling.wait(timeout=5)
+            fresh_scheduler._stop_scheduler()
+        finally:
+            resume.set()
+            runner.join(timeout=5)
+
+        assert not runner.is_alive()
+        assert completed.is_set()
+        assert instance.running is False
+        assert instance.sched.empty()
+
 
 class TestPackageInit:
     def test_start_scheduler_starts_and_registers_atexit(self, monkeypatch):

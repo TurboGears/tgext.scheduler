@@ -437,3 +437,13 @@ class TestScheduleAndCancel:
         # supported Python version (3.12+ queue is a property returning
         # a copy, so in-place mutation would be a no-op)
         assert len(sched.sched.queue) == 0
+
+    @pytest.mark.parametrize("absolute", [False, True])
+    def test_schedule_after_stop_does_not_repopulate_queue(self, sched, absolute):
+        task = SingleTask("t", lambda: None, [], {})
+        sched.stop()
+        if absolute:
+            sched.schedule_task_abs(task, time.time() + 100)
+        else:
+            sched.schedule_task(task, 100)
+        assert sched.sched.empty()
